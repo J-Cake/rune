@@ -9,7 +9,7 @@ use syn::punctuated::Punctuated;
 use syn::spanned::Spanned as _;
 use syn::Token;
 
-use rune_core::protocol::Protocol;
+use rune_core::protocol::{self, *};
 
 use super::RUNE;
 
@@ -362,7 +362,7 @@ impl Context {
                         ..
                     } = g;
 
-                    let protocol_field = g.tokens.protocol(&Protocol::$proto);
+                    let protocol_field = g.tokens.protocol(&protocol::$proto);
 
                     match target {
                         GenerateTarget::Named { field_ident, field_name } => {
@@ -407,7 +407,7 @@ impl Context {
                         ..
                     } = g;
 
-                    let protocol_field = g.tokens.protocol(&Protocol::$proto);
+                    let protocol_field = g.tokens.protocol(&protocol::$proto);
 
                     match target {
                         GenerateTarget::Named { field_ident, field_name } => {
@@ -565,7 +565,7 @@ impl Context {
                             match target {
                                 GenerateTarget::Named { field_ident, field_name } => {
                                     let access = g.attr.clone_with.decorate(g.tokens, quote!(&s.#field_ident));
-                                    let protocol = g.tokens.protocol(&Protocol::GET);
+                                    let protocol = g.tokens.protocol(&protocol::GET);
 
                                     quote_spanned! { g.field.span() =>
                                         module.field_function(&#protocol, #field_name, |s: &Self| #result::<_, #runtime_error>::Ok(#access))?;
@@ -573,7 +573,7 @@ impl Context {
                                 }
                                 GenerateTarget::Numbered { field_index } => {
                                     let access = g.attr.clone_with.decorate(g.tokens, quote!(&s.#field_index));
-                                    let protocol = g.tokens.protocol(&Protocol::GET);
+                                    let protocol = g.tokens.protocol(&protocol::GET);
 
                                     quote_spanned! { g.field.span() =>
                                         module.index_function(&#protocol, #field_index, |s: &Self| #result::<_, #runtime_error>::Ok(#access))?;
@@ -596,7 +596,7 @@ impl Context {
                                 ..
                             } = g;
 
-                            let protocol = g.tokens.protocol(&Protocol::SET);
+                            let protocol = g.tokens.protocol(&protocol::SET);
 
                             match target {
                                 GenerateTarget::Named { field_ident, field_name } => {
@@ -1059,11 +1059,11 @@ pub(crate) struct Tokens {
 
 impl Tokens {
     /// Define a tokenstream for the specified protocol
-    pub(crate) fn protocol(&self, sym: &Protocol) -> TokenStream {
+    pub(crate) fn protocol(&self, sym: &dyn Protocol) -> TokenStream {
         let mut stream = TokenStream::default();
         self.protocol.to_tokens(&mut stream);
         <Token![::]>::default().to_tokens(&mut stream);
-        syn::Ident::new(sym.name, Span::call_site()).to_tokens(&mut stream);
+        syn::Ident::new(sym.name(), Span::call_site()).to_tokens(&mut stream);
         stream
     }
 }

@@ -10,7 +10,7 @@ mod sealed {
 
     impl Sealed for &str {}
     impl Sealed for Hash {}
-    impl Sealed for &Protocol {}
+    impl Sealed for &dyn Protocol {}
     impl<T, const N: usize> Sealed for Params<T, N> {}
 }
 
@@ -36,9 +36,9 @@ impl IntoHash for &str {
     }
 }
 
-impl IntoHash for &Protocol {
+impl IntoHash for &dyn Protocol {
     #[inline]
     fn into_hash(self) -> Hash {
-        self.hash
+        self.hash()
     }
 }
